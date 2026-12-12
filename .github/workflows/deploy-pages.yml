@@ -23,8 +23,6 @@ jobs:
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -49,7 +47,11 @@ jobs:
         env:
           PAGES_BASE: /${{ github.event.repository.name }}/
         run: |
-          pnpm --filter @prompt-optimizer/web run build -- --base "$PAGES_BASE"
+          pnpm --filter @prompt-optimizer/web exec vite build --base="$PAGES_BASE"
+          if grep -q 'src="/assets/' packages/web/dist/index.html; then
+            echo "Base path was not applied to built index.html" >&2
+            exit 1
+          fi
 
       - name: Add SPA fallback and .nojekyll
         run: |
